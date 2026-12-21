@@ -684,15 +684,26 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		print-color-adjust: exact;
 		}
 	}
+</style><style>
+.starLine label{flex:none;font-size:15px;margin-right:6px}
+.starLine #star{margin:0;flex:1}
+#dayLine{display:grid;grid-template-columns:clamp(56px,17%,90px) 44px minmax(0,1fr) 44px;gap:6px;margin-top:12px}
+#dayLine button,nav button{height:46px;padding:0 3px}
+#dayLine #date{margin:0;padding:0 4px;text-align:center}
+#dayLine #prev,#dayLine #next{font-size:24px}
+#dayLine+nav{margin:7px 0 4px}
+#flip{display:block;min-height:44px;font-size:15px;padding:8px 24px;margin:8px auto 14px}
+#flip[hidden]{display:none}
+@media(max-width:360px){#dayLine{gap:4px;grid-template-columns:50px 40px minmax(0,1fr) 40px}}
 </style></head><body>
-<header><h1>吉方位マップ</h1><button id=flip>北を上に</button><button id=toggleMap>地図で見る</button></header>
+<header><h1>吉方位マップ</h1><button id=toggleMap>地図で見る</button></header>
 <details style="background:#e7f0e9;padding:8px 12px;border-radius:10px;margin:6px 0 12px"><summary style="font-weight:bold;color:#145843">はじめての方へ　｜　試用版の使い方</summary>
 <ol style="padding-left:21px"><li>本命星と調べたい日付を選びます。本命星がわからない場合は生年月日から判定できます。</li>
 <li>年盤・月盤・日盤を切り替え、方位をタップすると判定理由がわかります。</li>
 <li>「地図で見る」を開き、地図を拡大して駅などをタップします。次に目的地をタップすると距離と方位が表示されます。</li></ol>
 <p>自宅や現在地の登録は不要です。方位盤は南が上、地図は真北が上で始まります。</p>
 <p>設定の保存は任意です。地図表示時は国土地理院に表示範囲の画像をリクエストします。感想を共有する際は、自宅や現在地がわかる画像を避けてください。</p></details>
-<section><label>本命星<select id=star></select></label><label>日付（日本時間）<input id=date type=date min=2000-01-01 max=2050-12-31></label></section>
+<section class="starLine"><label for="star">本命星</label><select id=star></select></section>
 <details id="birthPanel"><summary>本命星がわからない方はこちら</summary><label>生年月日（立春当日から新年）<input type=date id=birthInput min=1900-01-01 autocomplete=off></label><output id=birthResult></output></details>
 <details id="prefPanel" style="margin:8px 0;background:white;border-radius:12px;padding:8px 12px">
 <summary>本命星・起点の保存設定</summary>
@@ -711,7 +722,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <button id="makeCode">コードを作成</button> <button id="useCode">適用</button>
 </details>
 <small>このブラウザのサイトデータに保存します。閲覧環境やURLの変更、データ消去で復元できない場合があります。合言葉を忘れた場合は再設定してください。</small></details>
-<nav><button id=prev aria-label=前日>‹</button><button class=tab>年盤</button><button class=tab>月盤</button><button class=tab>日盤</button><button id=today>今日</button><button id=next aria-label=翌日>›</button></nav>
+<section id="dayLine" aria-label="日付（日本時間）">
+<button id=today>今日</button><button id=prev aria-label=前日>‹</button>
+<input id=date aria-label="日付（日本時間）" type=date min=2000-01-01 max=2050-12-31>
+<button id=next aria-label=翌日>›</button></section>
+<nav aria-label="方位盤の切り替え"><button class=tab>年盤</button><button class=tab>月盤</button><button class=tab>日盤</button></nav>
 <section id="legend" style="font-size:14px;color:#80520a;padding:8px 0"><button id="show" aria-pressed="true">吉神表示 ON</button><span id="hint"></span></section><div style="font-size:13px;text-align:center;margin:6px 0">🔵大吉　🟢吉　⚪中立　🟠凶　🔴大凶</div><div id=panel hidden>
 <section id="places"><button id=set>起点を指定</button><button id=dest>目的地を指定</button></section>
 <section id="moves"><button id=here>現在地へ</button><button id=center>起点へ</button><button id=toDest>目的地へ</button><button id=both>両方を表示</button></section>
@@ -722,7 +737,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <div id="northInfo" style="margin:7px 0;color:#116655;font-size:14px" aria-live="polite"></div>
 <div style="white-space:pre-line" id=result aria-live=polite></div><div id=geo></div><div id=notice></div>
 <section style="margin:8px 0"><span style="font-size:13px">⚫ 起点　🟣 目的地</span><button id=dropDest>目的地を消す</button><button id=clear>両方消す</button></section>
-<small>日本全体から開始。地図は真北が上です。自動補正は起点・選択日の世界磁気モデル（WMM、2015〜2029年、標高0m）による推定です。2030〜2050年は起点の2029年12月31日の推定偏角を暫定使用します。2015年より前は真北または手動補正をご利用ください。手動は西偏を正、東偏を負の十進度で入力します。選択した基準での初期方位角と球面上の直線距離を表示します。色の境界付近ではタップ結果を参照してください。目的地は保存しません。地図の消去ボタンでは保存設定は消えません。起点を指定した後は地図をタップするだけでも目的地を変更できます。地図を開くと表示範囲に応じた画像を国土地理院から取得します。</small></div><main><div><div id=info aria-live="polite"></div><svg viewBox="-200 -200 400 400" id=wheel></svg><div style="text-align:center;font-size:12px;color:#52646a;margin-bottom:10px">八角形は模式図です。地図は<span id="angleNote">各方位45°</span></div><h2 aria-live="polite" style="line-height:1.55;padding:0 5px"><span id="bestDirs" style="display:block;color:#1555ac"></span><span id=good style="display:block;color:#086951"></span></h2></div><article aria-live=polite><div id=rows></div></article></main>
+<small>日本全体から開始。地図は真北が上です。自動補正は起点・選択日の世界磁気モデル（WMM、2015〜2029年、標高0m）による推定です。2030〜2050年は起点の2029年12月31日の推定偏角を暫定使用します。2015年より前は真北または手動補正をご利用ください。手動は西偏を正、東偏を負の十進度で入力します。選択した基準での初期方位角と球面上の直線距離を表示します。色の境界付近ではタップ結果を参照してください。目的地は保存しません。地図の消去ボタンでは保存設定は消えません。起点を指定した後は地図をタップするだけでも目的地を変更できます。地図を開くと表示範囲に応じた画像を国土地理院から取得します。</small></div><main><div><div id=info aria-live="polite"></div><svg viewBox="-200 -200 400 400" id=wheel></svg><button id=flip>北を上に</button><h2 aria-live="polite" style="line-height:1.55;padding:0 5px"><span id="bestDirs" style="display:block;color:#1555ac"></span><span id=good style="display:block;color:#086951"></span></h2></div><article aria-live=polite><div id=rows></div></article></main>
 <details><summary>判定方法と暦について</summary>
 色は方位の評価、★は最大吉方位です。盤の下では★以外の吉・大吉を「吉方位」にまとめます。大吉を優先し、大吉がない場合は吉の中から選びます。同じ評価なら月盤は吉神数、日盤は月盤天道との重なりを優先し、同率はすべて★。吉神表示を切っても判定は変わりません。<br>方位をタップすると、その方位の九星と判定理由が表示されます。八角形は各方位を等幅で表した模式図です。地図の区切りは各45°（初期設定）と正方位30°・斜め60°から選べます。判定は選択中の盤だけに適用します。<br>
 本命星を生かす相生は大吉、逆向きの相生と比和は吉、相剋は凶。月盤では月建の方位の相剋を吉とします。本命殺・本命的殺・破は凶、五黄殺・暗剣殺は大凶で、五行と月建より優先します。月盤の天道・天徳は八方位全体に適用し、凶・大凶を中立にします。中立は地図では無色です。日盤への中立化は行いません。月命星は含みません。<br>月盤の吉神は八雲院の月盤を参考に、節月ごとに天道・天徳・月徳・天徳合・月徳合・生気・月空を表示します。天徳合のない月もあります。日盤には月盤の天道だけを重ね、日盤の吉と重なる場合を天道吉方と表示します。年盤は吉神表示の対象外です。<br>
@@ -1087,7 +1102,6 @@ function sector(b){
 }
 function changeAngles(){
  equalAngles=$('angleMode').value==='equal'
- $('angleNote').textContent=equalAngles?'各方位45°':'正方位30°・斜め60°'
  updateMap(board)
 }
 function bearing(p,q){
