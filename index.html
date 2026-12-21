@@ -697,6 +697,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
 @media(max-width:360px){#dayLine{gap:4px;grid-template-columns:40px minmax(0,1fr) 50px 40px}}
 .prefBody{padding:10px;background:#eaf3ef;border-radius:10px;color:#193744}
 #show{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:44px;border:0;background:transparent;padding:0;color:#193744}
+#show:disabled{opacity:.58;filter:grayscale(1);cursor:default}
+#coords{margin:8px 0;color:#116655}
+#coords .entry{background:#eaf3ef;padding:10px;border-radius:10px}
+#coords label{display:block;margin:6px 0;font-weight:600}
+#coords input{font-weight:400}
+#coords #applyCoords{width:100%;min-height:44px;color:white;background:#116655;font-size:15px}
+#coordError{color:#992339}
 #show span{display:block;width:46px;height:26px;border-radius:16px;background:#697881;padding:3px}
 #show span::before{content:"";display:block;background:white;border-radius:50%;width:20px;height:20px}
 #show[aria-checked=true] span{background:#116655}
@@ -708,7 +715,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <details style="background:#e7f0e9;padding:8px 12px;border-radius:10px;margin:6px 0 12px"><summary style="font-weight:bold;color:#145843">はじめての方へ　｜　試用版の使い方</summary>
 <ol style="padding-left:21px"><li>本命星と調べたい日付を選びます。本命星がわからない場合は生年月日から判定できます。</li>
 <li>年盤・月盤・日盤を切り替え、方位をタップすると判定理由がわかります。</li>
-<li>「地図で見る」を開き、地図を拡大して駅などをタップします。次に目的地をタップすると距離と方位が表示されます。</li></ol>
+<li>「地図で見る」を開き、地図を拡大して駅などをタップするか、「起点・目的地を座標で指定」で緯度・経度を入力します。次に目的地をタップすると距離と方位が表示されます。</li></ol>
 <p>自宅や現在地の登録は不要です。方位盤は南が上、地図は真北が上で始まります。</p>
 <p>設定の保存は任意です。地図表示時は国土地理院に表示範囲の画像をリクエストします。感想を共有する際は、自宅や現在地がわかる画像を避けてください。</p></details>
 <section class="starLine"><label for="star">本命星</label><select id=star></select></section>
@@ -737,6 +744,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <nav aria-label="方位盤の切り替え"><button class=tab>年盤</button><button class=tab>月盤</button><button class=tab>日盤</button></nav>
 <section id="legend" style="font-size:14px;color:#80520a;padding:8px 0"><button type="button" id="show" role="switch" aria-checked="false" aria-label="吉神表示">吉神表示<span aria-hidden="true"></span><b aria-hidden="true" id="switchState">OFF</b></button><span id="hint"></span></section><div style="font-size:13px;text-align:center;margin:6px 0">🔵大吉　🟢吉　⚪中立　🟠凶　🔴大凶</div><div id=panel hidden>
 <section id="places"><button id=set>起点を指定</button><button id=dest>目的地を指定</button></section>
+<details id="coords"><summary>起点・目的地を座標で指定</summary>
+<div class="entry"><small>緯度、経度の順に十進度で入力。カンマ区切りの座標をそのまま貼り付けられます。片方だけの変更もできます。</small>
+<label>⚫ 起点<input id="coordHome" type="text" autocomplete="off" spellcheck="false" placeholder="緯度, 経度"></label>
+<label>🟣 目的地<input id="coordDest" type="text" autocomplete="off" spellcheck="false" placeholder="緯度, 経度"></label>
+<div id="coordError" role="alert"></div>
+<button type="button" id="applyCoords">地図に反映</button>
+<small>空欄は変更しません。起点の保存は「本命星・起点の保存設定」から行えます。</small></div></details>
 <section id="moves"><button id=here>現在地へ</button><button id=center>起点へ</button><button id=toDest>目的地へ</button><button id=both>両方を表示</button></section>
 <section style="margin-top:10px"><label>地図の方位幅<select id="angleMode" autocomplete="off"><option value="equal" selected>45°ずつ（八等分）</option><option value="classic">正方位30°・斜め60°</option><option value="both">重ね判定（45°と30°／60°）</option></select></label></section>
 <section style="margin-top:10px"><label>方位の基準<select id="northMode"><option value="true" selected>真北</option><option value="auto">磁北（自動補正）</option><option value="manual">磁北（手動）</option></select></label><label id="westBox" hidden>偏角（西＋、東−）<input id="west" type="number" min="-180" max="180" step="any" placeholder="度"></label></section>
@@ -792,7 +806,7 @@ const [months,cycles,base]=[[10231, 10261, 10291, 10321, 10352, 10383, 10414, 10
 const $=id=>document.getElementById(id),stars='一白水星 二黒土星 三碧木星 四緑木星 五黄土星 六白金星 七赤金星 八白土星 九紫火星'.split(' '),dirs='北 北東 東 南東 南 南西 西 北西'.split(' '),tabs=[...document.querySelectorAll('.tab')],mod=(x,n)=>(x%n+n)%n,num=x=>mod(x-1,9)+1,ms=86400000
 const gods=[[[],[],["天徳合","月徳合","生気","月空"],[],[],[],["天道","天徳","月徳"],[]],[["天徳合","生気","月空"],[],[],[],["天道","天徳","月徳"],[],["月徳合"],[]],[[],["生気"],["月徳"],[],["月徳合"],["天道","天徳"],["月空"],[]],[["天道","天徳","月徳"],[],[],[],["天徳合","月徳合","生気","月空"],[],[],[]],[[],[],["月徳合","生気","月空"],[],["天徳合"],[],["天道","天徳","月徳"],[]],[["月空"],[],[],["生気"],["月徳"],[],["月徳合"],["天道","天徳"]],[[],[],["天道","天徳","月徳"],[],["天徳合","月徳合"],[],["生気","月空"],[]],[["天道","天徳","月徳"],[],[],[],["天徳合","月徳合","生気","月空"],[],[],[]],[[],["天道","天徳"],["月徳合","月空"],[],[],["生気"],["月徳"],[]],[["生気","月空"],[],[],[],["天道","天徳","月徳"],[],["天徳合","月徳合"],[]],[[],[],["天道","天徳","月徳"],[],["月徳合"],[],["天徳合","生気","月空"],[]],[["月徳"],[],[],["天道","天徳"],["月徳合","月空"],[],[],["生気"]]]
 let visible=false
-$('show').onclick=()=>{visible=!visible;$('switchState').textContent=visible?'ON':'OFF';$('show').setAttribute('aria-checked',String(visible));render()}
+$('show').onclick=()=>{if(mode===0)return;visible=!visible;$('switchState').textContent=visible?'ON':'OFF';$('show').setAttribute('aria-checked',String(visible));render()}
 let mode=2,rot=180,pick=-1
 function calc(d,h,k){
 let i=months.findLastIndex(t=>t<=d),y=1998+Math.floor((i-1)/12),[start,s,n]=cycles.findLast(t=>t[0]<=d)
@@ -826,14 +840,16 @@ a.forEach(v=>v.best=eligible(v)&&v.g.length===max)
 return max
 }
 function render(){
+$('show').disabled=mode===0
+$('hint').textContent=mode===0?'月盤・日盤のみ':''
 const info=$('info')
 info.style.backgroundColor=info.style.color=info.style.borderLeftColor=''
 let f=$('date');if(!f.value||!f.validity.valid){$('info').textContent='';$('bestDirs').textContent='';updateMap(null);$('wheel').innerHTML='';$('good').style.display='block';$('good').textContent='2000〜2050年の日付を選択';$('rows').innerHTML=$('info').innerHTML='';return}
 let [c,a,branch,eto]=calc(f.valueAsNumber/ms,$('star').selectedIndex+1,mode)
 tabs.forEach((b,i)=>b.className=i===mode?'tab active':'tab')
-$('legend').style.display=mode?'flex':'none'
+
 let ten=a.findIndex(b=>b.g.includes('月盤天道'))
-$('hint').textContent=!visible?'':mode===1?'✦ 吉神回座（数字は吉神の数）':mode===2?'✦ '+(a[ten].ok?'天道吉方':'月盤天道・日盤は凶')+'　'+dirs[ten]:''
+if(mode!==0)$('hint').textContent=!visible?'':mode===1?'✦ 吉神回座（数字は吉神の数）':mode===2?'✦ '+(a[ten].ok?'天道吉方':'月盤天道・日盤は凶')+'　'+dirs[ten]:''
 const label=j=>visible&&a[j].g.length?(mode===2&&a[j].ok?'天道吉方（月盤天道）':a[j].g.join('・')):''
 rank(a)
 updateMap(a)
@@ -1186,10 +1202,42 @@ if((dual||anglePair)&&a&&d>=1){
 }
 $('result').textContent=msg
 }
+function syncCoords(){
+ for(const [id,p] of [['coordHome',home],['coordDest',target]]){
+  $(id).value=p?p.lat+', '+p.lng:''
+ }
+ $('coordError').textContent=''
+}
+function parseCoords(value){
+ const parts=value.normalize('NFKC').trim().replace(/−/g,'-').split(/\s*[,、]\s*|\s+/)
+ if(parts.length!==2||parts.some(x=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x)))return null
+ const [lat,lng]=parts.map(Number)
+ if(Math.abs(lat)>85.05112878||Math.abs(lng)>180)return null
+ return L.latLng(lat,lng)
+}
+function destination(p){
+ setting=aiming=false;target=p
+ dot.setLatLng(p).addTo(map);line.setLatLngs([home,p]).addTo(map)
+ syncCoords();updateMap(board)
+}
+$('applyCoords').onclick=()=>{
+ const x=$('coordHome').value.trim(),y=$('coordDest').value.trim()
+ const h=x?parseCoords(x):home,t=y?parseCoords(y):target
+ function error(id,text){$('coordError').textContent=text;$(id).focus()}
+ if(!x&&!y)return error('coordHome','起点または目的地を入力してください。')
+ if(!h||y&&!t){
+  const id=!h?'coordHome':'coordDest'
+  return error(id,!h&&!x?'先に起点を指定してください。':(!h?'起点':'目的地')+'は「緯度, 経度」で入力してください。緯度は±85.05112878°以内、経度は±180°以内です。')
+ }
+ if(!home||h.lat!==home.lat||h.lng!==home.lng)origin(h)
+ if(t){destination(t);map.fitBounds([home,t],{padding:[54,66],maxZoom:18,animate:false})}
+ else {setting=aiming=false;syncCoords();map.setView(home,14,{animate:false});updateMap(board)}
+ $('coords').open=false
+}
 function origin(p){
 home=p;setting=false;aiming=false;$('set').textContent='起点を変更'
 pin.setLatLng(p).addTo(map);map.panTo(p)
-target=null;dot.remove();line.remove();updateMap(board)
+target=null;dot.remove();line.remove();syncCoords();updateMap(board)
 }
 function init(){
 $('angleMode').onchange=changeAngles
@@ -1230,15 +1278,15 @@ ctx.putImageData(r,0,0);return c
 overlay.addTo(map)
 map.on('click',e=>{
 if(setting||!home)return origin(e.latlng)
-aiming=false;target=e.latlng;dot.setLatLng(target).addTo(map);line.setLatLngs([home,target]).addTo(map);updateMap(board)
+destination(e.latlng)
 })
 $('dest').onclick=()=>{if(!home)return;setting=false;aiming=target?!aiming:true;updateMap(board)}
 $('toDest').onclick=()=>{if(target)map.panTo(target)}
 $('both').onclick=()=>{if(home&&target)map.fitBounds([home,target],{padding:[54,66],maxZoom:18})}
-$('dropDest').onclick=()=>{target=null;aiming=setting=false;dot.remove();line.remove();updateMap(board)}
+$('dropDest').onclick=()=>{target=null;aiming=setting=false;dot.remove();line.remove();syncCoords();updateMap(board)}
 $('set').onclick=()=>{aiming=false;setting=!setting;$('set').textContent=setting?'指定を取消':home?'起点を変更':'起点を指定';updateMap(board)}
 $('center').onclick=()=>{if(home)map.panTo(home)}
-$('clear').onclick=()=>{home=target=null;aiming=setting=false;pin.remove();dot.remove();line.remove();$('set').textContent='起点を指定';updateMap(board)}
+$('clear').onclick=()=>{home=target=null;aiming=setting=false;pin.remove();dot.remove();line.remove();syncCoords();$('set').textContent='起点を指定';updateMap(board)}
 $('here').onclick=()=>{
 if(!navigator.geolocation)return $('notice').textContent='地図上で指定してください'
 $('notice').textContent='現在地を確認中…'
