@@ -10,7 +10,7 @@
 #geo{height:clamp(320px,48vh,550px);border-radius:12px}#geo svg{max-width:none;margin:0}#result{padding:10px;background:#193744;color:white;border-radius:8px;margin:8px 0}#panel button{font-size:13px;padding:9px 7px}#panel section{flex-wrap:wrap}#toggleMap{background:#116655;color:white;font-size:14px}header h1{font-size:clamp(15px,4vw,24px);letter-spacing:0}#flip{padding:8px;font-size:13px}#star,#date,#birthInput{box-sizing:border-box;width:100%;min-width:0;height:46px;min-height:46px;max-height:46px;padding:0 10px;font-size:16px;margin-top:5px}
 #date,#birthInput{-webkit-appearance:none;appearance:none;display:flex;align-items:center;justify-content:center;line-height:44px;white-space:nowrap}
 input[type=date]::-webkit-date-and-time-value{display:block;line-height:44px;height:44px;text-align:center;margin:0;padding:0}
-#birthPanel{color:#116655;margin:8px 0}#birthPanel label{display:block;padding:10px;background:#eaf3ef;border-radius:10px}#birthResult{display:block;text-align:center;font-weight:bold}
+#birthPanel,#prefPanel{color:#116655;margin:8px 0}#birthPanel label{display:block;padding:10px;background:#eaf3ef;border-radius:10px}#birthResult{display:block;text-align:center;font-weight:bold}
 #panel #places,#panel #moves{display:grid;grid-template-columns:1fr 1fr;margin:6px 0}
 #panel #moves{grid-template-columns:1fr 1fr 1fr 1.2fr}
 #panel #moves button{font-size:12px;padding:10px 0}
@@ -687,14 +687,22 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </style><style>
 .starLine label{flex:none;font-size:15px;margin-right:6px}
 .starLine #star{margin:0;flex:1}
-#dayLine{display:grid;grid-template-columns:clamp(56px,17%,90px) 44px minmax(0,1fr) 44px;gap:6px;margin-top:12px}
+#dayLine{display:grid;grid-template-columns:44px minmax(0,1fr) clamp(56px,17%,90px) 44px;gap:6px;margin-top:12px}
 #dayLine button,nav button{height:46px;padding:0 3px}
 #dayLine #date{margin:0;padding:0 4px;text-align:center}
 #dayLine #prev,#dayLine #next{font-size:24px}
 #dayLine+nav{margin:7px 0 4px}
 #flip{display:block;min-height:44px;font-size:15px;padding:8px 24px;margin:8px auto 14px}
 #flip[hidden]{display:none}
-@media(max-width:360px){#dayLine{gap:4px;grid-template-columns:50px 40px minmax(0,1fr) 40px}}
+@media(max-width:360px){#dayLine{gap:4px;grid-template-columns:40px minmax(0,1fr) 50px 40px}}
+.prefBody{padding:10px;background:#eaf3ef;border-radius:10px;color:#193744}
+#show{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:44px;border:0;background:transparent;padding:0;color:#193744}
+#show span{display:block;width:46px;height:26px;border-radius:16px;background:#697881;padding:3px}
+#show span::before{content:"";display:block;background:white;border-radius:50%;width:20px;height:20px}
+#show[aria-checked=true] span{background:#116655}
+#show[aria-checked=true] span::before{transform:translateX(20px)}
+#show b{font-size:12px;width:26px;text-align:left}
+#hint{text-align:right}
 </style></head><body>
 <header><h1>吉方位マップ</h1><button id=toggleMap>地図で見る</button></header>
 <details style="background:#e7f0e9;padding:8px 12px;border-radius:10px;margin:6px 0 12px"><summary style="font-weight:bold;color:#145843">はじめての方へ　｜　試用版の使い方</summary>
@@ -705,8 +713,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <p>設定の保存は任意です。地図表示時は国土地理院に表示範囲の画像をリクエストします。感想を共有する際は、自宅や現在地がわかる画像を避けてください。</p></details>
 <section class="starLine"><label for="star">本命星</label><select id=star></select></section>
 <details id="birthPanel"><summary>本命星がわからない方はこちら</summary><label>生年月日（立春当日から新年）<input type=date id=birthInput min=1900-01-01 autocomplete=off></label><output id=birthResult></output></details>
-<details id="prefPanel" style="margin:8px 0;background:white;border-radius:12px;padding:8px 12px">
-<summary>本命星・起点の保存設定</summary>
+<details id="prefPanel">
+<summary>本命星・起点の保存設定</summary><div class="prefBody">
 <small>地図で起点を指定した後に保存します。保存対象は本命星と起点だけです。変更しても上書きするまで元の設定を保持します。</small>
 <label style="display:block">復元方法<select id="prefKind"><option value="locked">合言葉で復元（推奨）</option><option value="auto">自動復元（専用端末）</option></select></label>
 <div id="prefWarn" hidden style="color:#9c360b">このブラウザを使う人や同じ保存領域のスクリプトから読み取れます。共有端末では使用しないでください。</div>
@@ -721,13 +729,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <textarea id="transferCode" aria-label="移行コード" rows="3" style="width:100%;font-size:16px" placeholder="移行コード"></textarea>
 <button id="makeCode">コードを作成</button> <button id="useCode">適用</button>
 </details>
-<small>このブラウザのサイトデータに保存します。閲覧環境やURLの変更、データ消去で復元できない場合があります。合言葉を忘れた場合は再設定してください。</small></details>
+<small>このブラウザのサイトデータに保存します。閲覧環境やURLの変更、データ消去で復元できない場合があります。合言葉を忘れた場合は再設定してください。</small></div></details>
 <section id="dayLine" aria-label="日付（日本時間）">
-<button id=today>今日</button><button id=prev aria-label=前日>‹</button>
+<button id=prev aria-label=前日>‹</button>
 <input id=date aria-label="日付（日本時間）" type=date min=2000-01-01 max=2050-12-31>
-<button id=next aria-label=翌日>›</button></section>
+<button id=today>今日</button><button id=next aria-label=翌日>›</button></section>
 <nav aria-label="方位盤の切り替え"><button class=tab>年盤</button><button class=tab>月盤</button><button class=tab>日盤</button></nav>
-<section id="legend" style="font-size:14px;color:#80520a;padding:8px 0"><button id="show" aria-pressed="true">吉神表示 ON</button><span id="hint"></span></section><div style="font-size:13px;text-align:center;margin:6px 0">🔵大吉　🟢吉　⚪中立　🟠凶　🔴大凶</div><div id=panel hidden>
+<section id="legend" style="font-size:14px;color:#80520a;padding:8px 0"><button type="button" id="show" role="switch" aria-checked="false" aria-label="吉神表示">吉神表示<span aria-hidden="true"></span><b aria-hidden="true" id="switchState">OFF</b></button><span id="hint"></span></section><div style="font-size:13px;text-align:center;margin:6px 0">🔵大吉　🟢吉　⚪中立　🟠凶　🔴大凶</div><div id=panel hidden>
 <section id="places"><button id=set>起点を指定</button><button id=dest>目的地を指定</button></section>
 <section id="moves"><button id=here>現在地へ</button><button id=center>起点へ</button><button id=toDest>目的地へ</button><button id=both>両方を表示</button></section>
 <section style="margin-top:10px"><label>方位の基準<select id="northMode"><option value="true" selected>真北</option><option value="auto">磁北（自動補正）</option><option value="manual">磁北（手動）</option></select></label><label id="westBox" hidden>偏角（西＋、東−）<input id="west" type="number" min="-180" max="180" step="any" placeholder="度"></label></section>
@@ -780,8 +788,8 @@ const [months,cycles,base]=[[10231, 10261, 10291, 10321, 10352, 10383, 10414, 10
 </script><script>
 const $=id=>document.getElementById(id),stars='一白水星 二黒土星 三碧木星 四緑木星 五黄土星 六白金星 七赤金星 八白土星 九紫火星'.split(' '),dirs='北 北東 東 南東 南 南西 西 北西'.split(' '),tabs=[...document.querySelectorAll('.tab')],mod=(x,n)=>(x%n+n)%n,num=x=>mod(x-1,9)+1,ms=86400000
 const gods=[[[],[],["天徳合","月徳合","生気","月空"],[],[],[],["天道","天徳","月徳"],[]],[["天徳合","生気","月空"],[],[],[],["天道","天徳","月徳"],[],["月徳合"],[]],[[],["生気"],["月徳"],[],["月徳合"],["天道","天徳"],["月空"],[]],[["天道","天徳","月徳"],[],[],[],["天徳合","月徳合","生気","月空"],[],[],[]],[[],[],["月徳合","生気","月空"],[],["天徳合"],[],["天道","天徳","月徳"],[]],[["月空"],[],[],["生気"],["月徳"],[],["月徳合"],["天道","天徳"]],[[],[],["天道","天徳","月徳"],[],["天徳合","月徳合"],[],["生気","月空"],[]],[["天道","天徳","月徳"],[],[],[],["天徳合","月徳合","生気","月空"],[],[],[]],[[],["天道","天徳"],["月徳合","月空"],[],[],["生気"],["月徳"],[]],[["生気","月空"],[],[],[],["天道","天徳","月徳"],[],["天徳合","月徳合"],[]],[[],[],["天道","天徳","月徳"],[],["月徳合"],[],["天徳合","生気","月空"],[]],[["月徳"],[],[],["天道","天徳"],["月徳合","月空"],[],[],["生気"]]]
-let visible=true
-$('show').onclick=()=>{visible=!visible;$('show').textContent='吉神表示 '+(visible?'ON':'OFF');$('show').setAttribute('aria-pressed',visible);render()}
+let visible=false
+$('show').onclick=()=>{visible=!visible;$('switchState').textContent=visible?'ON':'OFF';$('show').setAttribute('aria-checked',String(visible));render()}
 let mode=2,rot=180,pick=-1
 function calc(d,h,k){
 let i=months.findLastIndex(t=>t<=d),y=1998+Math.floor((i-1)/12),[start,s,n]=cycles.findLast(t=>t[0]<=d)
