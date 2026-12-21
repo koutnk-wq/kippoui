@@ -801,7 +801,7 @@ return max
 function render(){
 const info=$('info')
 info.style.backgroundColor=info.style.color=info.style.borderLeftColor=''
-let f=$('date');if(!f.value||!f.validity.valid){$('info').textContent='';$('bestDirs').textContent='';updateMap(null);$('wheel').innerHTML='';$('good').textContent='2000〜2050年の日付を選択';$('rows').innerHTML=$('info').innerHTML='';return}
+let f=$('date');if(!f.value||!f.validity.valid){$('info').textContent='';$('bestDirs').textContent='';updateMap(null);$('wheel').innerHTML='';$('good').style.display='block';$('good').textContent='2000〜2050年の日付を選択';$('rows').innerHTML=$('info').innerHTML='';return}
 let [c,a]=calc(f.valueAsNumber/ms,$('star').selectedIndex+1,mode)
 tabs.forEach((b,i)=>b.className=i===mode?'tab active':'tab')
 $('legend').style.display=mode?'flex':'none'
@@ -810,9 +810,15 @@ $('hint').textContent=!visible?'':mode===1?'✦ 吉神回座（数字は吉神�
 const label=j=>visible&&a[j].g.length?(mode===2&&a[j].ok?'天道吉方（月盤天道）':a[j].g.join('・')):''
 rank(a)
 updateMap(a)
-const namesFor=filter=>dirs.filter((_,i)=>filter(a[i])).join('・')||'なし'
-$('bestDirs').textContent='最大吉方位　'+namesFor(v=>v.best)
-$('good').textContent='吉方位　'+namesFor(v=>v.ok&&!v.best)
+const gradeColor=score=>['#aa263c','#ab4b06','#445761','#086951','#1555ac'][score+2]
+function summaryRow(id,title,isBest){
+ const el=$(id),indices=dirs.map((_,i)=>i).filter(i=>a[i].ok&&a[i].best===isBest)
+ el.style.display=indices.length||isBest?'block':'none'
+ el.style.color=indices.length?gradeColor(a[indices[0]].score):'#445761'
+ el.innerHTML=indices.length?title+'　'+indices.map(i=>'<span style="color:'+gradeColor(a[i].score)+';white-space:nowrap">'+dirs[i]+'</span>').join('・'):(isBest?'吉方位なし':'')
+}
+summaryRow('bestDirs','最大吉方位',true)
+summaryRow('good','吉方位',false)
 $('info').textContent=pick<0?'方位をタップして詳細を表示':dirs[pick]+'　'+stars[a[pick].v-1]+'　'+a[pick].grade+'・'+a[pick].why+(label(pick)?'　✦ '+label(pick):'')
 $('rows').innerHTML=''
 const q=Math.tan(Math.PI/8)
@@ -822,7 +828,7 @@ let html='<polygon points="'+Array.from({length:8},(_,i)=>point(i*45+22.5,70/Mat
 const zodiac=['子','丑寅','卯','辰巳','午','未申','酉','戌亥']
 a.forEach(({v,ok,why,score,grade,best},j)=>{
 const t=(j*45+rot)%360,invert=t>90&&t<=270,turn=invert?180:0
-const color=['#aa263c','#ab4b06','#445761','#086951','#1555ac'][score+2],mark=(best?'★':'')+grade
+const color=gradeColor(score),mark=(best?'★':'')+grade
 const ink=score===0?color:'#fff',sign=invert?-1:1
 const risks=a[j].risks, luck=visible?a[j].g.filter(x=>['天道','天徳','月盤天道'].includes(x)):[]
 const notes=[]
