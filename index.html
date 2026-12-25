@@ -710,11 +710,19 @@ svg.leaflet-image-layer.leaflet-interactive path {
 #show[aria-checked=true] span::before{transform:translateX(20px)}
 #show b{font-size:12px;width:26px;text-align:left}
 #hint{text-align:right}
+.timeControls{display:grid;grid-template-columns:42px minmax(0,1fr) 56px 42px;gap:5px;margin-top:9px}
+.timeControls select,.timeControls button{margin:0;padding:0 4px;height:44px}
+.timeControls button:disabled{opacity:.35}
+#timeNote{font-size:13px;margin-top:5px;text-align:center}
+.hourHead{margin:8px 0 5px;padding-top:7px;border-top:1px solid #ffffff70;font-weight:600;font-size:13px}
+.hourList{display:flex;gap:5px;flex-wrap:wrap}
+.hourList button,#returnBoard{background:#fff;border:none;min-height:40px;padding:6px 9px;font-size:14px;font-weight:600;white-space:nowrap;border-radius:8px}
+#returnBoard{display:block;margin-top:7px;color:#193744}
 </style></head><body>
 <header><h1>吉方位マップ</h1><button id=toggleMap>地図で見る</button></header>
 <details style="background:#e7f0e9;padding:8px 12px;border-radius:10px;margin:6px 0 12px"><summary style="font-weight:bold;color:#145843">はじめての方へ　｜　試用版の使い方</summary>
 <ol style="padding-left:21px"><li>本命星と調べたい日付を選びます。本命星がわからない場合は生年月日から判定できます。</li>
-<li>年盤・月盤・日盤を切り替え、方位をタップすると判定理由がわかります。</li>
+<li>年盤・月盤・日盤で方位をタップすると、選択日の時盤でも吉同士、凶同士になる時間帯が表示されます。時間帯をタップすると時盤を開けます。</li>
 <li>「地図で見る」を開き、地図を拡大して駅などをタップするか、「起点・目的地を座標で指定」で緯度・経度を入力します。次に目的地をタップすると距離と方位が表示されます。</li></ol>
 <p>自宅や現在地の登録は不要です。方位盤は南が上、地図は真北が上で始まります。</p>
 <p>設定の保存は任意です。地図表示時は国土地理院に表示範囲の画像をリクエストします。感想を共有する際は、自宅や現在地がわかる画像を避けてください。</p></details>
@@ -741,7 +749,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <button id=prev aria-label=前日>‹</button>
 <input id=date aria-label="日付（日本時間）" type=date min=2000-01-01 max=2050-12-31>
 <button id=today>今日</button><button id=next aria-label=翌日>›</button></section>
-<nav aria-label="方位盤の切り替え"><button class=tab>年盤</button><button class=tab>月盤</button><button class=tab>日盤</button></nav>
+<nav aria-label="方位盤の切り替え"><button class=tab>年盤</button><button class=tab>月盤</button><button class=tab>日盤</button><button class=tab>時盤</button></nav>
+<div id="timeBox" hidden>
+<div class="timeControls"><button id="earlier" aria-label="前の時間帯">‹</button><select id="timeSlot" aria-label="時間帯（日本時間）"></select><button id="nowSlot">現在</button><button id="later" aria-label="次の時間帯">›</button></div>
+<div id="timeNote"></div></div>
 <section id="legend" style="font-size:14px;color:#80520a;padding:8px 0"><button type="button" id="show" role="switch" aria-checked="false" aria-label="吉神表示">吉神表示<span aria-hidden="true"></span><b aria-hidden="true" id="switchState">OFF</b></button><span id="hint"></span></section><div style="font-size:13px;text-align:center;margin:6px 0">🔵大吉　🟢吉　⚪中立　🟠凶　🔴大凶</div><div id=panel hidden>
 <section id="places"><button id=set>起点を指定</button><button id=dest>目的地を指定</button></section>
 <details id="coords"><summary>起点・目的地を座標で指定</summary>
@@ -765,8 +776,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <small>日本全体から開始。地図は真北が上です。自動補正は起点・選択日の世界磁気モデル（WMM、2015〜2029年、標高0m）による推定です。2030〜2050年は起点の2029年12月31日の推定偏角を暫定使用します。2015年より前は真北または手動補正をご利用ください。手動は西偏を正、東偏を負の十進度で入力します。選択した基準での初期方位角と球面上の直線距離を表示します。色の境界付近ではタップ結果を参照してください。目的地は保存しません。地図の消去ボタンでは保存設定は消えません。起点を指定した後は地図をタップするだけでも目的地を変更できます。地図を開くと表示範囲に応じた画像を国土地理院から取得します。</small></div><main><div><div id=info aria-live="polite"></div><svg viewBox="-200 -200 400 400" id=wheel></svg><button id=flip>北を上に</button><h2 aria-live="polite" style="line-height:1.55;padding:0 5px"><span id="bestDirs" style="display:block;color:#1555ac"></span><span id=good style="display:block;color:#086951"></span></h2></div><article aria-live=polite><div id=rows></div></article></main>
 <details><summary>判定方法と暦について</summary>
 色は方位の評価、★は最大吉方位です。盤の下では★以外の吉・大吉を「吉方位」にまとめます。大吉を優先し、大吉がない場合は吉の中から選びます。同じ評価なら月盤は吉神数、日盤は月盤天道との重なりを優先し、同率はすべて★。吉神表示を切っても判定は変わりません。<br>方位をタップすると、その方位の九星と判定理由が表示されます。中央は選択した盤の干支と中宮の九星です。十二支の金色の「建」はその盤の地支、赤い「破」はその正反対を示します。建による吉凶の変更は従来どおり月盤だけです。八角形は各方位を等幅で表した模式図です。地図の区切りは各45°（初期設定）と正方位30°・斜め60°から選べます。判定は選択中の盤だけに適用します。<br>
-本命星を生かす相生は大吉、逆向きの相生と比和は吉、相剋は凶。月盤では月建の方位の相剋を吉とします。本命殺・本命的殺・破は凶、五黄殺・暗剣殺は大凶で、五行と月建より優先します。月盤の天道・天徳は八方位全体に適用し、凶・大凶を中立にします。中立は地図では無色です。日盤への中立化は行いません。月命星は含みません。<br>月盤の吉神は八雲院の月盤を参考に、節月ごとに天道・天徳・月徳・天徳合・月徳合・生気・月空を表示します。天徳合のない月もあります。日盤には月盤の天道だけを重ね、日盤の吉と重なる場合を天道吉方と表示します。年盤は吉神表示の対象外です。<br>
-2000〜2050年対応。年盤は立春、月盤は節入りの当日午前0時に切替。節気は Astronomy Engine で算出。日盤は夏至・冬至に最も近い甲子を基準に陰遁・陽遁を切り替え、240日間隔では次の甲子の30日前の甲午から切替。流派・暦によって異なる場合があります。占いとしてお楽しみください。</details>
+本命星を生かす相生は大吉、逆向きの相生と比和は吉、相剋は凶。月盤では月建の方位の相剋を吉とします。本命殺・本命的殺・破は凶、五黄殺・暗剣殺は大凶で、五行と月建より優先します。月盤の天道・天徳は八方位全体に適用し、凶・大凶を中立にします。中立は地図では無色です。日盤への中立化は行いません。月命星は含みません。<br>月盤の吉神は八雲院の月盤を参考に、節月ごとに天道・天徳・月徳・天徳合・月徳合・生気・月空を表示します。天徳合のない月もあります。日盤には月盤の天道だけを重ね、日盤の吉と重なる場合を天道吉方と表示します。年盤・時盤は吉神表示の対象外です。<br>
+時盤は日本標準時の定時法です。23時から翌日の子刻として日支と陰陽遁を求め、選択日の範囲で表示します。時破は凶、時建は表示のみ。時盤に天道・天徳の中立化は適用しません。時間帯の比較は同じ方位の吉凶が一致する目安で、中立は比較対象外です。<br>2000〜2050年対応。年盤は立春、月盤は節入りの当日午前0時に切替。節気は Astronomy Engine で算出。日盤は夏至・冬至に最も近い甲子を基準に陰遁・陽遁を切り替え、240日間隔では次の甲子の30日前の甲午から切替。流派・暦によって異なる場合があります。占いとしてお楽しみください。</details>
 <script>/*BSD 2-Clause License
 
 Copyright (c) 2010-2023, Volodymyr Agafonkin
@@ -806,11 +817,19 @@ const [months,cycles,base]=[[10231, 10261, 10291, 10321, 10352, 10383, 10414, 10
 const $=id=>document.getElementById(id),stars='一白水星 二黒土星 三碧木星 四緑木星 五黄土星 六白金星 七赤金星 八白土星 九紫火星'.split(' '),dirs='北 北東 東 南東 南 南西 西 北西'.split(' '),tabs=[...document.querySelectorAll('.tab')],mod=(x,n)=>(x%n+n)%n,num=x=>mod(x-1,9)+1,ms=86400000
 const gods=[[[],[],["天徳合","月徳合","生気","月空"],[],[],[],["天道","天徳","月徳"],[]],[["天徳合","生気","月空"],[],[],[],["天道","天徳","月徳"],[],["月徳合"],[]],[[],["生気"],["月徳"],[],["月徳合"],["天道","天徳"],["月空"],[]],[["天道","天徳","月徳"],[],[],[],["天徳合","月徳合","生気","月空"],[],[],[]],[[],[],["月徳合","生気","月空"],[],["天徳合"],[],["天道","天徳","月徳"],[]],[["月空"],[],[],["生気"],["月徳"],[],["月徳合"],["天道","天徳"]],[[],[],["天道","天徳","月徳"],[],["天徳合","月徳合"],[],["生気","月空"],[]],[["天道","天徳","月徳"],[],[],[],["天徳合","月徳合","生気","月空"],[],[],[]],[[],["天道","天徳"],["月徳合","月空"],[],[],["生気"],["月徳"],[]],[["生気","月空"],[],[],[],["天道","天徳","月徳"],[],["天徳合","月徳合"],[]],[[],[],["天道","天徳","月徳"],[],["月徳合"],[],["天徳合","生気","月空"],[]],[["月徳"],[],[],["天道","天徳"],["月徳合","月空"],[],[],["生気"]]]
 let visible=false
-$('show').onclick=()=>{if(mode===0)return;visible=!visible;$('switchState').textContent=visible?'ON':'OFF';$('show').setAttribute('aria-checked',String(visible));render()}
+$('show').onclick=()=>{if(mode===0||mode===3)return;visible=!visible;$('switchState').textContent=visible?'ON':'OFF';$('show').setAttribute('aria-checked',String(visible));render()}
 let mode=2,rot=180,pick=-1
-function calc(d,h,k){
+const hourAnimals='子丑寅卯辰巳午未申酉戌亥'
+const clockSlot=()=>Math.floor((new Date(Date.now()+9*3600000).getUTCHours()+1)/2)
+let slot=clockSlot(),sourceMode=2
+const rangeText=u=>(u===0?0:2*u-1)+'〜'+Math.min(24,2*u+1)+'時'
+function calc(d,h,k,u=0){
+if(k===3&&u===12)d++
+const z=u%12
 let i=months.findLastIndex(t=>t<=d),y=1998+Math.floor((i-1)/12),[start,s,n]=cycles.findLast(t=>t[0]<=d)
-let c=[num(2027-y),num(354-i),num(n+s*(d-start))][k],branch=mod([y-4,i+1,d-base][k],12),broken=[4,5,5,6,7,7,0,1,1,2,3,3][branch]
+const group=mod(d-base,3)
+const hourly=num(s===1?1+3*group+z:9-3*group-z)
+let c=[num(2027-y),num(354-i),num(n+s*(d-start)),hourly][k],branch=mod([y-4,i+1,d-base,z][k],12),broken=[4,5,5,6,7,7,0,1,1,2,3,3][branch]
 let a=[1,8,3,4,9,2,7,6].map(v=>num(c+v-5)),e='0031134432'
 return [c,a.map((v,j)=>{
 let r=[],o=a[(j+4)%8]
@@ -818,7 +837,7 @@ if(v===5)r.push('五黄殺')
 if(o===5)r.push('暗剣殺')
 if(v===h)r.push('本命殺')
 if(o===h)r.push('本命的殺')
-if(j===broken)r.push(['歳破','月破','日破'][k])
+if(j===broken)r.push(['歳破','月破','日破','時破'][k])
 const names=gods[i%12][j],g=k===1?names:k===2&&names.includes('天道')?['月盤天道']:[]
 const f='水木火土金',a1=f[e[h]],b1=f[e[v]],diff=mod(e[h]-e[v],5)
 const rel=['比和','相生（'+b1+'生'+a1+'）','相剋（'+b1+'剋'+a1+'）','相剋（'+a1+'剋'+b1+'）','相生（'+a1+'生'+b1+'）'][diff]
@@ -830,7 +849,7 @@ const before=score
 if(k===1&&score<0&&(names.includes('天道')||names.includes('天徳')))score=0
 const why=[rel,ken?'月建':'',...r,score===0?'天道・天徳で'+(before===-2?'大凶':'凶')+'を中立に':''].filter(Boolean).join('・')
 return {v,g,risks:r,score,before,ken,ok:score>0,why,grade:['大凶','凶','中立','吉','大吉'][score+2]}
- }),branch,['甲乙丙丁戊己庚辛壬癸'[mod([y-4,2*(y-4)+branch+(branch<2?12:0),d-base][k],10)],'子丑寅卯辰巳午未申酉戌亥'[branch]].join('')]}
+ }),branch,['甲乙丙丁戊己庚辛壬癸'[mod([y-4,2*(y-4)+branch+(branch<2?12:0),d-base,2*(d-base)+z][k],10)],'子丑寅卯辰巳午未申酉戌亥'[branch]].join('')]}
 const point=(t,r)=>[Math.sin(t*Math.PI/180)*r,-Math.cos(t*Math.PI/180)*r]
 function rank(a){
 const high=Math.max(1,...a.map(v=>v.score))
@@ -839,17 +858,41 @@ const max=Math.max(-1,...a.filter(eligible).map(v=>v.g.length))
 a.forEach(v=>v.best=eligible(v)&&v.g.length===max)
 return max
 }
+function showMatches(day,star,entry,color){
+ const box=$('info')
+ if(pick<0)return
+ if(mode===3){
+  box.innerHTML+='<br>'+rangeText(slot)+'（日本時間）<button id="returnBoard">‹ '+tabs[sourceMode].textContent+'の詳細に戻る</button>'
+  $('returnBoard').onclick=()=>{mode=sourceMode;render()}
+  return
+ }
+ if(!entry.score)return
+ const buttons=[]
+ for(let u=0;u<=12;u++){
+  const item=calc(day,star,3,u)[1][pick]
+  if(item.score*entry.score>0)buttons.push('<button data-hour="'+u+'" style="color:'+color(item.score)+'">'+rangeText(u)+'　'+item.grade+'</button>')
+ }
+ box.innerHTML+='<div class="hourHead">'+$('date').value.slice(5).replace('-','/')+'　時盤でも'+(entry.ok?'吉':'凶')+'になる時間帯</div><div class="hourList">'+(buttons.join('')||'該当なし')+'</div>'
+ box.querySelectorAll('[data-hour]').forEach(btn=>btn.onclick=()=>{
+  sourceMode=mode;mode=3;slot=Number(btn.dataset.hour);render()
+ })
+}
 function render(){
-$('show').disabled=mode===0
-$('hint').textContent=mode===0?'月盤・日盤のみ':''
+$('timeBox').hidden=mode!==3
+$('timeSlot').value=String(slot)
+$('timeNote').textContent='日本時間　'+(slot===12?'翌日の子刻':'23時から翌日の子刻')
+$('earlier').disabled=slot===0&&$('date').value===$('date').min
+$('later').disabled=slot===12&&$('date').value===$('date').max
+$('show').disabled=mode===0||mode===3
+$('hint').textContent=(mode===0||mode===3)?'月盤・日盤のみ':''
 const info=$('info')
 info.style.backgroundColor=info.style.color=info.style.borderLeftColor=''
 let f=$('date');if(!f.value||!f.validity.valid){$('info').textContent='';$('bestDirs').textContent='';updateMap(null);$('wheel').innerHTML='';$('good').style.display='block';$('good').textContent='2000〜2050年の日付を選択';$('rows').innerHTML=$('info').innerHTML='';return}
-let [c,a,branch,eto]=calc(f.valueAsNumber/ms,$('star').selectedIndex+1,mode)
+let [c,a,branch,eto]=calc(f.valueAsNumber/ms,$('star').selectedIndex+1,mode,slot)
 tabs.forEach((b,i)=>b.className=i===mode?'tab active':'tab')
 
 let ten=a.findIndex(b=>b.g.includes('月盤天道'))
-if(mode!==0)$('hint').textContent=!visible?'':mode===1?'✦ 吉神回座（数字は吉神の数）':mode===2?'✦ '+(a[ten].ok?'天道吉方':'月盤天道・日盤は凶')+'　'+dirs[ten]:''
+if(mode===1||mode===2)$('hint').textContent=!visible?'':mode===1?'✦ 吉神回座（数字は吉神の数）':mode===2?'✦ '+(a[ten].ok?'天道吉方':'月盤天道・日盤は凶')+'　'+dirs[ten]:''
 const label=j=>visible&&a[j].g.length?(mode===2&&a[j].ok?'天道吉方（月盤天道）':a[j].g.join('・')):''
 rank(a)
 updateMap(a)
@@ -863,6 +906,7 @@ function summaryRow(id,title,isBest){
 summaryRow('bestDirs','最大吉方位',true)
 summaryRow('good','吉方位',false)
 $('info').textContent=pick<0?'方位をタップして詳細を表示':dirs[pick]+'　'+stars[a[pick].v-1]+'　'+a[pick].grade+'・'+a[pick].why+(label(pick)?'　✦ '+label(pick):'')
+showMatches(f.valueAsNumber/ms,$('star').selectedIndex+1,a[pick],gradeColor)
 $('rows').innerHTML=''
 const q=Math.tan(Math.PI/8)
 const ring=(r,R,fill)=>'<polygon points="'+[[-r*q,-r],[r*q,-r],[R*q,-R],[-R*q,-R]].join(' ')+'" fill="'+fill+'" stroke="#435563" stroke-width=".75"/>'
@@ -909,7 +953,7 @@ html+='<path d="M'+[-70*q,-70]+' L'+[70*q,-70]+' L'+[195*q,-195]+' L'+[-195*q,-1
 $('rows').innerHTML+='<aside><b>'+dirs[j]+'</b><strong style="color:'+color+'">'+mark+'</strong>　<span>'+why+(label(j)?'<div style="color:#80520a;margin-top:3px">✦ '+label(j)+'</div>':'')+'</span></aside>'
 })
 const animals='子丑寅卯辰巳午未申酉戌亥'
-const kenName=['歳建','月建','日建'][mode],haName=['歳破','月破','日破'][mode]
+const kenName=['歳建','月建','日建','時建'][mode],haName=['歳破','月破','日破','時破'][mode]
 $('wheel').innerHTML=html+write(0,-41,tabs[mode].textContent+'・'+eto,18,'#583811')+
  write(0,-12,stars[c-1],21,'#372711')+
  write(0,17,kenName+'　'+animals[branch],15,'#684000')+
@@ -917,12 +961,23 @@ $('wheel').innerHTML=html+write(0,-41,tabs[mode].textContent+'・'+eto,18,'#5838
 }
 window.choose=choose;function choose(j){pick=j;render()}
 stars.forEach(s=>$('star').add(new Option(s,s)))
-tabs.forEach((b,i)=>b.onclick=()=>{mode=i;render()})
+for(let u=0;u<=12;u++)$('timeSlot').add(new Option(rangeText(u)+'（'+hourAnimals[u%12]+'刻）',String(u)))
+$('timeSlot').onchange=()=>{slot=Number($('timeSlot').value);render()}
+$('nowSlot').onclick=()=>{slot=clockSlot();$('today').click()}
+function shiftSlot(n){
+ if(slot+n<0){if($('date').value===$('date').min)return;$('date').stepDown();slot=12}
+ else if(slot+n>12){if($('date').value===$('date').max)return;$('date').stepUp();slot=0}
+ else slot+=n
+ render()
+}
+$('earlier').onclick=()=>shiftSlot(-1)
+$('later').onclick=()=>shiftSlot(1)
+tabs.forEach((b,i)=>b.onclick=()=>{if(i===3&&mode!==3)sourceMode=mode;mode=i;render()})
 $('flip').onclick=()=>{rot=180-rot;$('flip').textContent=rot?'北を上に':'南を上に';render()}
 $('date').onchange=$('star').onchange=render
 $('prev').onclick=()=>{$('date').stepDown();render()}
 $('next').onclick=()=>{$('date').stepUp();render()}
-$('today').onclick=()=>{$('date').value=new Date(Date.now()+9*3600000).toISOString().slice(0,10);render()}
+$('today').onclick=()=>{slot=clockSlot();$('date').value=new Date(Date.now()+9*3600000).toISOString().slice(0,10);render()}
 </script><script>
 /* geomagnetism (npm), bundled and minified. WMM data NOAA/BGS.
                                  Apache License
